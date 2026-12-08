@@ -160,6 +160,12 @@
 
   /* 登录页 */
   #login{padding:24px 18px}
+
+  /* 宽屏时歌单内歌曲排两列（叠在既有双栏布局上） */
+  @media (min-width:820px){
+    .content .songs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:4px 12px;padding:8px 10px}
+    .content .song{padding:8px 10px;border-radius:8px}
+  }
 </style>
 </head>
 <body>
