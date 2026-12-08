@@ -20,7 +20,7 @@
     "static/"
   ],
   "updateUrl": "https://raw.githubusercontent.com/514475844/songloft-speaker-remote/main/plugin.json",
-  "download_url": "https://github.com/514475844/songloft-speaker-remote/releases/download/v0.1.8/v0.1.9/v0.1.10/speaker-remote.jsplugin.zip",
+  "download_url": "https://github.com/514475844/songloft-speaker-remote/releases/download/v0.1.10/speaker-remote.jsplugin.zip",
   "entryHash": "c06b27c77268a7624026af2aa90caaecc61144c4f11746254f5b3c137960a0fb",
   "zipHash": "1894cc742c26d9e07cceb332bf494c85d971dbde9447c6be427c58d8b339d249"
 }
