@@ -244,6 +244,8 @@ $('#themeBtn').onclick = ()=>{
   document.documentElement.dataset.theme = t; LS.setItem('sr_theme', t); refreshThemeBtn();
 };
 
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+
 let BASE = window.location.origin;
 let TOKEN = LS.getItem('sr_token') || '';
 let DEVICES = [];
@@ -346,7 +348,7 @@ async function loadDevices(){
     });
     const sel = $('#deviceSel');
     if(!DEVICES.length){ sel.innerHTML='<option>无可用设备</option>'; return; }
-    sel.innerHTML = DEVICES.map((d,i)=>`<option value="${i}">${d.name}${d.presence&&d.presence!=='online'?'（离线）':''}</option>`).join('');
+    sel.innerHTML = DEVICES.map((d,i)=>`<option value="${i}">${esc(d.name)}${d.presence&&d.presence!=='online'?'（离线）':''}</option>`).join('');
     const saved = LS.getItem('sr_dev');
     if(saved!==null && DEVICES[saved]) sel.value = saved;
     CUR = DEVICES[sel.value];
@@ -414,14 +416,14 @@ async function loadPlaylists(){
       const id = pick(p,'id','Id','ID','playlist_id','pid');
       const name = pick(p,'name','title','Name','Title') || ('歌单'+id);
       const cnt = pick(p,'song_count','count','songCount','total');
-      return `<div class="plgroup" data-id="${id}">
-        <div class="plhead" data-id="${id}">
-          <span class="plname">${name}</span>
-          <span class="plcnt">${cnt!=null?cnt:''}</span>
-          <button class="mini" data-id="${id}">展开</button>
-          <button class="mini acc" data-id="${id}">▶全碟</button>
+      return `<div class="plgroup" data-id="${esc(id)}">
+        <div class="plhead" data-id="${esc(id)}">
+          <span class="plname">${esc(name)}</span>
+          <span class="plcnt">${cnt!=null?esc(cnt):''}</span>
+          <button class="mini" data-id="${esc(id)}">展开</button>
+          <button class="mini acc" data-id="${esc(id)}">▶全碟</button>
         </div>
-        <div class="songs hidden" id="songs-${id}"></div>
+        <div class="songs hidden" id="songs-${esc(id)}"></div>
       </div>`;
     }).join('');
     box.querySelectorAll('.plhead').forEach(h=>{ h.onclick = e=>{ if(e.target.classList.contains('mini')) return; toggleSongs(h.dataset.id); }; });
@@ -446,7 +448,7 @@ async function toggleSongs(id){
     const title = pick(s,'title','name','Title','Name') || ('歌曲'+(i+1));
     const artist = pick(s,'artist','singer','AlbumArtist','artist_name') || '';
     const playing = (curPlaying.plId==id && curPlaying.index==i) ? ' playing':'';
-    return `<div class="song${playing}" data-id="${id}" data-idx="${i}"><span class="idx">${i+1}</span><span class="st">${title}</span><span class="sa">${artist}</span></div>`;
+    return `<div class="song${playing}" data-id="${esc(id)}" data-idx="${i}"><span class="idx">${i+1}</span><span class="st">${esc(title)}</span><span class="sa">${esc(artist)}</span></div>`;
   }).join('');
   wrap.querySelectorAll('.song').forEach(el=>{ el.onclick = ()=>playSong(el.dataset.id, parseInt(el.dataset.idx), el); });
   wrap.classList.remove('hidden');
@@ -515,7 +517,7 @@ async function pollStatus(){
     const song=s.current_song||{};
     $('#npTitle').textContent = song.title || (vPlaying?'—':'未在播放');
     $('#npArtist').textContent = [song.artist,song.album].filter(Boolean).join(' · ');
-    if(song.cover) $('#cover').style.backgroundImage=`url("${song.cover}")`; else $('#cover').style.backgroundImage='';
+    if(song.cover && /^(https?:\/\/|\/)/i.test(String(song.cover))) $('#cover').style.backgroundImage=`url("${esc(song.cover)}")`; else $('#cover').style.backgroundImage='';
     if(s.volume!=null) $('#volBtn').textContent='音量 '+s.volume;
     if(s.play_mode && MODE_LABEL[s.play_mode]){ curModeIdx=Math.max(0,PLAY_MODES.indexOf(s.play_mode)); $('#modeBtn').textContent='模式:'+MODE_LABEL[s.play_mode]; }
     if(s.speed!=null){ const sp=parseFloat(s.speed); const idx=SPEEDS.findIndex(x=>Math.abs(x-sp)<0.01); if(idx>=0){ curSpdIdx=idx; $('#spdBtn').textContent='倍速:'+sp; } }
